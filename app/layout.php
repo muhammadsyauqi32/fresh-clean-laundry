@@ -19,7 +19,6 @@ function iconSvg(string $name): string
         'print' => "<svg {$attrs}><polyline points='6 9 6 2 18 2 18 9'/><path d='M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2'/><rect x='6' y='14' width='12' height='8'/></svg>",
         'download' => "<svg {$attrs}><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><polyline points='7 10 12 15 17 10'/><line x1='12' y1='15' x2='12' y2='3'/></svg>",
         'menu' => "<svg {$attrs}><line x1='3' y1='6' x2='21' y2='6'/><line x1='3' y1='12' x2='21' y2='12'/><line x1='3' y1='18' x2='21' y2='18'/></svg>",
-        'moon' => "<svg {$attrs}><path d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/></svg>",
         default => '',
     };
 }
@@ -48,19 +47,18 @@ function renderHeader(string $title, string $currentPath): void
         'Operasional' => [
             ['href' => '/dashboard', 'label' => 'Dashboard', 'icon' => 'home', 'roles' => ['PEMILIK', 'KASIR', 'PETUGAS_CUCI', 'KURIR']],
             ['href' => '/transaksi/baru', 'label' => 'Terima Cucian', 'icon' => 'plus', 'roles' => ['PEMILIK', 'KASIR']],
-            ['href' => '/transaksi', 'label' => 'Daftar Transaksi', 'icon' => 'receipt', 'roles' => ['PEMILIK', 'KASIR']],
-            ['href' => '/tracking', 'label' => 'Proses Cuci', 'icon' => 'washer', 'roles' => ['PEMILIK', 'PETUGAS_CUCI', 'KASIR']],
+            ['href' => '/transaksi', 'label' => 'Daftar Nota', 'icon' => 'receipt', 'roles' => ['PEMILIK', 'KASIR']],
+            ['href' => '/tracking', 'label' => 'Antrean Cuci', 'icon' => 'washer', 'roles' => ['PEMILIK', 'PETUGAS_CUCI', 'KASIR']],
             ['href' => '/pengiriman', 'label' => 'Pengiriman Kurir', 'icon' => 'truck', 'roles' => ['PEMILIK', 'KASIR', 'KURIR']],
         ],
         'Inventori & Master' => [
-            ['href' => '/bahan-baku', 'label' => 'Bahan Baku', 'icon' => 'flask', 'roles' => ['PEMILIK', 'PETUGAS_CUCI']],
+            ['href' => '/bahan-baku', 'label' => 'Stok Bahan', 'icon' => 'flask', 'roles' => ['PEMILIK', 'PETUGAS_CUCI']],
             ['href' => '/pelanggan', 'label' => 'Pelanggan', 'icon' => 'users', 'roles' => ['PEMILIK', 'KASIR']],
             ['href' => '/layanan', 'label' => 'Layanan & Tarif', 'icon' => 'tag', 'roles' => ['PEMILIK']],
             ['href' => '/pegawai', 'label' => 'Pegawai', 'icon' => 'users', 'roles' => ['PEMILIK']],
         ],
-        'Analitik & Publik' => [
-            ['href' => '/laporan', 'label' => 'Laporan', 'icon' => 'chart', 'roles' => ['PEMILIK', 'KASIR']],
-            ['href' => '/cek-status', 'label' => 'Portal Cek Status', 'icon' => 'search', 'roles' => ['PEMILIK', 'KASIR', 'PETUGAS_CUCI', 'KURIR']],
+        'Laporan' => [
+            ['href' => '/laporan', 'label' => 'Laporan & CSV', 'icon' => 'chart', 'roles' => ['PEMILIK', 'KASIR']],
         ],
     ];
     ?>
@@ -71,14 +69,6 @@ function renderHeader(string $title, string $currentPath): void
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= h($title) ?> | Fresh &amp; Clean Laundry Express</title>
   <link rel="stylesheet" href="/assets/style.css?v=<?= @filemtime(dirname(__DIR__) . '/public/assets/style.css') ?: time() ?>">
-  <script>
-    (function() {
-      var t = localStorage.getItem('fcl_theme');
-      if (t === 'dark' || t === 'light') {
-        document.documentElement.setAttribute('data-theme', t);
-      }
-    })();
-  </script>
 </head>
 <body>
 <?php if ($useSidebar): ?>
@@ -118,7 +108,7 @@ function renderHeader(string $title, string $currentPath): void
     <div class="sidebar-user">
       <div style="font-size:15px; font-weight:600;"><?= h($user['nama_pegawai']) ?></div>
       <div class="font-mono-label" style="font-size:11px; color:var(--primary); margin:2px 0 12px;">
-        <?= h(str_replace('_', ' ', $user['role'])) ?> (<?= h($user['id_pegawai']) ?>)
+        <?= h(str_replace('_', ' ', $user['role'])) ?>
       </div>
       <div class="flex-row" style="gap:8px;">
         <a href="/login" class="btn-secondary btn-sm" style="flex:1;">Ganti Peran</a>
@@ -144,9 +134,6 @@ function renderHeader(string $title, string $currentPath): void
           </a>
         <?php endif; ?>
         <a href="/logout" class="btn-danger btn-sm">Keluar</a>
-        <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="Ganti mode terang atau gelap">
-          <?= iconSvg('moon') ?>
-        </button>
       </div>
     </header>
 
@@ -162,21 +149,12 @@ function renderHeader(string $title, string $currentPath): void
 <?php else: ?>
 <header class="site-header no-print">
   <div class="container header-inner">
-    <div class="flex-row" style="gap:20px;">
-      <a href="<?= $user ? '/dashboard' : '/' ?>" class="brand-link">
-        <?= iconSvg('washer') ?>
-        <span>Fresh &amp; Clean</span>
-      </a>
-      <nav aria-label="Navigasi utama" class="nav-desktop">
-        <a href="/" class="nav-link <?= $currentPath === '/' ? 'active' : '' ?>">Beranda</a>
-        <a href="/cek-status" class="nav-link <?= $currentPath === '/cek-status' ? 'active' : '' ?>">Cek Status</a>
-      </nav>
-    </div>
+    <a href="<?= $user ? '/dashboard' : '/' ?>" class="brand-link">
+      <?= iconSvg('washer') ?>
+      <span>Fresh &amp; Clean</span>
+    </a>
 
     <div class="header-actions">
-      <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="Ganti mode terang atau gelap">
-        <?= iconSvg('moon') ?>
-      </button>
       <?php if ($user !== null): ?>
         <a href="/dashboard" class="btn-primary btn-sm">Buka Dashboard</a>
         <a href="/logout" class="btn-danger btn-sm">Keluar</a>
@@ -224,19 +202,12 @@ function renderFooter(): void
     </div>
     <div class="footer-links">
       <a href="/">Beranda</a>
-      <a href="/cek-status">Cek Status Cucian</a>
       <a href="/login">Portal Pegawai</a>
     </div>
   </div>
 </footer>
 <?php endif; ?>
 <script>
-  function toggleTheme() {
-    var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-    var next = cur === 'light' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('fcl_theme', next);
-  }
   function toggleSidebar(open) {
     var sb = document.getElementById('app-sidebar');
     var bd = document.getElementById('sidebar-backdrop');
@@ -247,13 +218,11 @@ function renderFooter(): void
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') toggleSidebar(false);
   });
-  // Cegah klik ganda saat form dikirim (feedback langsung untuk pengguna awam)
   document.addEventListener('submit', function(e) {
     var form = e.target;
     if (!form || form.method.toLowerCase() !== 'post') return;
     var btn = form.querySelector('button[type="submit"]');
     if (btn && !btn.disabled) {
-      btn.dataset.origText = btn.textContent;
       btn.disabled = true;
       btn.textContent = 'Memproses...';
     }
