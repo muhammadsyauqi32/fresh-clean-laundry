@@ -1,0 +1,5 @@
+.env
+.env.local
+.git/
+docs/
+graphify-out/
